@@ -1,4 +1,12 @@
+# ── 核心依赖 ──
 gmssl>=3.2.2
 protobuf>=4.21.1,<8
 SignerPy>=0.12.0
 xhshow>=0.2.0
+
+# ── B站小程序 OCR 解析（识别封面图的 UP主名 / 播放量）──
+# rapidocr_onnxruntime 会自带 onnxruntime / opencv-python / numpy 等，
+# 这里只声明顶层包，其余由 pip 自动解析，避免版本冲突。
+# 体积：onnxruntime 约 76MB + opencv 约 84MB + rapidocr 16MB ≈ 176MB
+# 模型文件已内置在 rapidocr 包内（约 15MB），首次使用无需联网下载
+rapidocr_onnxruntime>=1.4.0
