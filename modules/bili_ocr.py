@@ -239,9 +239,14 @@ def extract_preview_url(event: Any) -> str:
         except Exception:  # noqa: BLE001
             blob = ""
 
-    m = re.search(r"preview[:：]\s*(https?://\S+)", blob)
+    # URL 结束符要精确：raw_message 常是 JSON/Python repr，
+    # 尾巴会带 ", 或 '}} 之类，用 \S+ 会把垃圾一起吃进去导致下载失败。
+    # 这里限定 URL 合法字符集，遇到引号/括号/逗号即停止。
+    _URL_CH = r"[A-Za-z0-9\-._~:/?#\[\]@!$&*+,;=%]"
+
+    m = re.search(r"preview[:：]\s*(https?://" + _URL_CH + r"+)", blob)
     if m:
-        return m.group(1).strip()
+        return m.group(1).rstrip(".,;)]}")
     # 兜底：任何 qq.ugcimg.cn 的图
-    m = re.search(r"(https?://qq\.ugcimg\.cn/\S+)", blob)
-    return m.group(1).strip() if m else ""
+    m = re.search(r"(https?://qq\.ugcimg\.cn/" + _URL_CH + r"+)", blob)
+    return m.group(1).rstrip(".,;)]}") if m else ""
