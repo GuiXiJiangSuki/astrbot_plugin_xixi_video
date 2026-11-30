@@ -1,8 +1,8 @@
 name: astrbot_plugin_xixi_video
 display_name: 汐汐视频解析
 desc: 支持 B站/抖音/小红书/贴吧/NGA/小黑盒 多平台分享链接解析，多图自动拼接成长图发送。
-version: v1.7.2
-author: Foolllll（原作者）、GuiXiJiang（修改）
+version: 1.0.0
+author: GuiXiJiang
 author_url: https://github.com/GuiXiJiangSuki
 repo: https://github.com/GuiXiJiangSuki/astrbot_plugin_xixi_video
 category: 工具
@@ -10,3 +10,4 @@ tags:
   - 视频解析
   - 汐汐
   - 小黑盒
+  - 多图拼接
