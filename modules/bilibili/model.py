@@ -9,6 +9,7 @@ class BiliVideoInfo:
         duration: int,
         stats: dict,
         owner_name: str = "",
+        owner_mid: int = 0,
     ):
         self.aid = aid
         self.cid = cid
@@ -18,6 +19,7 @@ class BiliVideoInfo:
         self.duration = duration
         self.stats = stats
         self.owner_name = owner_name
+        self.owner_mid = owner_mid      # 主播 UID（用于黑名单过滤）
 
     def to_dict(self) -> dict:
         return {
@@ -29,4 +31,5 @@ class BiliVideoInfo:
             "duration": self.duration,
             "stats": self.stats,
             "owner_name": self.owner_name,
+            "owner_mid": self.owner_mid,
         }
