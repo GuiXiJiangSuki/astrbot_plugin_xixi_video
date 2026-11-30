@@ -221,7 +221,7 @@ class videoAnalysis(Star):
         self._group_level_unsupported_logged_platforms = set()
 
         # 设置数据目录
-        self.data_dir = StarTools.get_data_dir("astrbot_plugin_video_analysis")
+        self.data_dir = StarTools.get_data_dir("astrbot_plugin_xixi_video")
         self.download_dir = os.path.join(self.data_dir, "downloads")
         os.makedirs(self.download_dir, exist_ok=True)
         # 标记平台目录归属，供清理识别本插件文件
