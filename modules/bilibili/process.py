@@ -71,7 +71,7 @@ async def process_bili_video(
     owner_name = video_info.owner_name
 
     if download_dir is None:
-        download_dir = "data/plugins/astrbot_plugin_video_analysis/downloads/bilibili"
+        download_dir = "data/plugins/astrbot_plugin_xixi_video/downloads/bilibili"
 
     base = _make_base_name(owner_name, title, bvid) if (title or owner_name) else bvid
     cached_file = os.path.join(download_dir, f"{base}.mp4")
