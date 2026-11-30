@@ -31,8 +31,31 @@ AstrBot 插件：自动识别并解析 **B站、抖音、小红书、贴吧、NG
 4. 确保已安装 **ffmpeg**（B站 DASH 视频合并需要）
 5. 重启 AstrBot
 
-> 小黑盒解析使用无头浏览器，需要 **Playwright + Chromium**。
-> 首次使用会自动下载，也可提前安装：`playwright install chromium`
+### 依赖体积说明
+
+`requirements.txt` 装了 **约 176MB** 的依赖，主要来自小程序 OCR 解析：
+
+| 包 | 体积 | 用途 |
+| --- | --- | --- |
+| `onnxruntime` | 76 MB | OCR 推理引擎（自动安装） |
+| `opencv-python` | 84 MB | 图像处理（自动安装） |
+| `rapidocr_onnxruntime` | 16 MB | OCR 主体（**模型已内置**，无需联网下载）|
+
+`requirements.txt` 里只声明了 `rapidocr_onnxruntime`，
+上面两个由 pip 自动解析安装，不需要手动指定。
+
+如果磁盘紧张或不需要小程序解析，可以跳过这三个包 —— 插件仍能正常工作，
+只是哔哩哔哩小程序卡片会退回「纯标题搜索」，同名标题容易匹配错。
+
+### 无头浏览器依赖
+
+小黑盒解析和动态截图使用 **Playwright + Chromium**：
+
+```bash
+playwright install chromium
+```
+
+不装则小黑盒解析不可用，其他平台不受影响。
 
 ---
 
