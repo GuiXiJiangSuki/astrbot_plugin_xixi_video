@@ -541,7 +541,8 @@ class videoAnalysis(Star):
                     f"B站视频 {video_info.bvid} 的作者 UID={_mid}"
                     f"（{getattr(video_info, 'owner_name', '')}）在黑名单中，跳过解析"
                 )
-                # 静默忽略：不回复任何消息，当作没看见
+                # 回一句提示（不下载、不出图）
+                yield event.plain_result("该主播设置了不可解析视频喵~")
                 return
 
         # 前置条件检查：屏蔽词 + 时长限制
