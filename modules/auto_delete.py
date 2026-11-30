@@ -47,7 +47,7 @@ def ensure_owned_dir(directory: str) -> None:
         marker = os.path.join(directory, MARKER_FILE_NAME)
         if not os.path.isfile(marker):
             with open(marker, "w", encoding="utf-8") as f:
-                f.write("astrbot_plugin_video_analysis\n")
+                f.write("astrbot_plugin_xixi_video\n")
     except OSError as e:
         logger.warning(f"写入缓存目录归属标记失败 {directory}: {e}")
 
