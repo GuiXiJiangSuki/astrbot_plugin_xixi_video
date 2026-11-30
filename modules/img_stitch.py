@@ -32,14 +32,7 @@ try:
 except ImportError:
     httpx = None  # type: ignore[assignment]
 
-try:
-    from astrbot.api import logger
-except ImportError:
-    import logging
-
-    logger = logging.getLogger("astrbot.video_analysis")
-
-
+from astrbot.api import logger
 # 拼接参数
 TARGET_WIDTH = 720          # 统一宽度（px）
 GAP = 8                     # 图与图之间的间隔（px）
