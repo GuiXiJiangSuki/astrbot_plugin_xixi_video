@@ -1,5 +1,16 @@
 # 更新日志
 
+## 1.0.1 (2026-12-01)
+
+插件市场审核修正版。
+
+### 修复
+
+- **移除内置 logging 回退**：`xhh_fetch.py`、`xiaoheihe.py`、`img_stitch.py`、
+  `bili_miniapp.py`、`bili_ocr.py` 五个文件原本存在
+  `except ImportError: import logging; logger = logging.getLogger(...)` 回退，
+  违反「logger 必须且只能从 astrbot.api 导入」的规范，现已全部改为直接导入。
+
 ## 1.0.0 (2026-12-01)
 
 汐汐视频解析首个独立版本，基于上游 v1.7.2 修改。
