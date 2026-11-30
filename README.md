@@ -1,78 +1,102 @@
-<div align="center">
+# 汐汐视频解析
 
-# 🎬 媒体解析助手
+> 基于 [Foolllll-J/astrbot_plugin_video_analysis](https://github.com/Foolllll-J/astrbot_plugin_video_analysis)（AGPL-3.0）修改
 
-<i>🔮 B站抖音解析的最优方案</i>
-
-![License](https://img.shields.io/badge/license-AGPL--3.0-green?style=flat-square)
-![Python](https://img.shields.io/badge/python-3.10+-blue?style=flat-square&logo=python&logoColor=white)
-![AstrBot](https://img.shields.io/badge/framework-AstrBot-ff6b6b?style=flat-square)
-
-</div>
-
-## 🧾 简介
-
-一款为 [**AstrBot**](https://github.com/AstrBotDevs/AstrBot) 设计的多平台分享链接解析插件，支持自动识别并解析 **B站、抖音、小红书、贴吧、NGA** 的分享链接，以媒体形式智能发送视频、图片、论坛回帖等内容。
+AstrBot 插件：自动识别并解析 **B站、抖音、小红书、贴吧、NGA、小黑盒** 的分享链接，把内容以媒体形式发送到群。
 
 ---
 
-## ✨ 功能
+## 与原版的区别
 
-- **多平台支持**：支持 B站、抖音、小红书、贴吧、NGA 等平台链接的自动解析。
-- **论坛帖子解析**：支持贴吧和 NGA 帖子/楼层的完整解析，以合并转发形式发送回帖内容。
-- **清晰度智能降级**：可根据设置的最大视频大小来动态调整解析长视频时使用的清晰度。
-- **解析限制保护**：支持会话白名单、群等级要求、短时间限频冷却与通过屏蔽关键词跳过指定消息解析。
-- **表情回应**：通过贴表情实时反馈解析状态，支持自定义开启/关闭表情互动。
+本项目基于原作者 v1.7.2 修改，保留原版全部功能，并新增：
 
----
+| 新增功能 | 说明 |
+| --- | --- |
+| **小黑盒解析** | 原版已移除该平台，本项目保留并持续维护。支持三种链接形态：标准路径 / 分享短链 / 卡片 jump_url |
+| **多图拼长图** | 小黑盒、贴吧等多图帖自动竖向拼接成一张长图再发送，避免逐条刷屏。宽度和最大高度可配置 |
+| **B站小程序 OCR 反查** | 收到哔哩哔哩小程序分享卡片时，OCR 读封面图上的 UP 主名和播放量，去 B 站搜索精确定位视频 |
+| **主播黑名单** | 指定 UID 的主播不解析，回复「该主播设置了不可解析视频喵~」 |
 
-## 🎮 指令
-
-- **`/bili_login`** - 触发 B站账号登录流程，接收二维码图片进行扫码登录
-- **`/bili_check`** - 检查当前 B站 Cookie 是否有效
----
-
-## 🚀 安装
-
-1. 下载本仓库。
-2. 将整个 `astrbot_plugin_video_analysis` 文件夹放入 `astrbot` 的 `plugins` 目录中。
-3. 确保已安装 ffmpeg（用于 B站 DASH 视频合并），重启 AstrBot。
+原版 v1.7.2 的 B站 / 抖音 / 小红书 / 贴吧 / NGA 解析能力完整保留。
 
 ---
 
-## ⚙️ 配置
+## 安装
 
-首次加载后，请在 AstrBot 后台 -> 插件 页面找到本插件进行设置。所有配置项都有详细的说明和提示。
+1. 下载本项目
+2. 把整个 `astrbot_plugin_xixi_video` 文件夹放进 AstrBot 的 `plugins` 目录
+3. 安装依赖：`pip install -r requirements.txt`
+4. 确保已安装 **ffmpeg**（B站 DASH 视频合并需要）
+5. 重启 AstrBot
 
----
-
-## 📅 更新日志
-
-详见 [CHANGELOG](./CHANGELOG.md)
-
----
-
-## 🙏 参考与致谢
-
-本项目参考或得益于以下项目，特此感谢：
-
-- [ParseHub](https://github.com/z-mio/ParseHub)
-- [抖音/TikTok API](https://github.com/Evil0ctal/Douyin_TikTok_Download_API)
-- [XHS-Downloader](https://github.com/JoeanAmier/XHS-Downloader)
-- [aiotieba](https://github.com/Starry-OvO/aiotieba)
-- [视频解析插件](https://github.com/miaoxutao123/astrbot_plugin_videos_analysis)
-- [流媒体聚合解析器](https://github.com/drdon1234/astrbot_plugin_media_parser)
----
-
-## ❤️ 支持
-
-- [AstrBot 帮助文档](https://astrbot.app)
-- 如果您在使用中遇到问题，欢迎在本仓库提交 [Issue](https://github.com/Foolllll-J/astrbot_plugin_video_analysis/issues)。
+> 小黑盒解析使用无头浏览器，需要 **Playwright + Chromium**。
+> 首次使用会自动下载，也可提前安装：`playwright install chromium`
 
 ---
 
-<div align="center">
+## 配置
 
-**如果本插件对你有帮助，欢迎点个 ⭐ Star 支持一下！**
+### B站（`platform_parse.bilibili`）
 
-</div>
+| 配置项 | 说明 |
+| --- | --- |
+| `use_login` | 使用登录状态下载高清视频，需先 `/bili_login` 扫码 |
+| `quality` | 下载清晰度（未登录最高 360P） |
+| `blacklist_uids` | **不解析的主播 UID**，多个用逗号或换行分隔 |
+
+黑名单示例：
+
+```
+3546795957291232
+2060418999, 48455786
+```
+
+命中时回复「该主播设置了不可解析视频喵~」，不下载不出图。
+
+### 小黑盒（`platform_parse.xiaoheihe`）
+
+| 配置项 | 说明 | 默认 |
+| --- | --- | --- |
+| `cookie` | 可选。登录 xiaoheihe.cn 后复制，不填也能解析公开帖子 | 空 |
+| `stitch_images` | 多图自动拼成长图 | 开 |
+| `stitch_width` | 拼接宽度（像素） | 720 |
+| `stitch_max_height` | 单张长图最大高度，超出拆成多张 | 12000 |
+
+---
+
+## 命令
+
+| 命令 | 说明 |
+| --- | --- |
+| `/bili_login` | 扫码登录 B站（下载高清视频用） |
+| `/bili_check` | 检查 B站登录状态 |
+
+发送分享链接即可自动解析，无需命令。
+
+---
+
+## 许可
+
+本项目沿用原版的 **AGPL-3.0** 许可证，完整文本见 [LICENSE](LICENSE)。
+
+修改说明：
+
+- 原名 `astrbot_plugin_video_analysis` → 现名 `astrbot_plugin_xixi_video`
+- 新增小黑盒解析、多图拼接、小程序 OCR 反查、主播黑名单
+- 前端展示名改为「汐汐视频解析」
+- 版本号重置为 1.0.0（本项目独立版本线，与上游版本号不通用）
+
+按 AGPL-3.0 要求，本修改版同样以 AGPL-3.0 开源。
+
+---
+
+## 致谢
+
+原作者 [Foolllll-J](https://github.com/Foolllll-J) 的基础实现。
+
+---
+
+## 问题反馈
+
+请在本仓库提交 [Issue](https://github.com/GuiXiJiangSuki/astrbot_plugin_xixi_video/issues)。
+如果是原版就存在的问题，也可以到[上游仓库](https://github.com/Foolllll-J/astrbot_plugin_video_analysis/issues)反馈。
