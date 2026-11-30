@@ -124,6 +124,22 @@ class videoAnalysis(Star):
         self.bili_quality = bili_config.get("quality", 64)
         self.bili_use_login = bili_config.get("use_login", False)
 
+        # 主播黑名单：这些 UID 的视频不解析
+        # 支持逗号 / 换行 / 空格 / 中文逗号分隔
+        _raw_bl = str(bili_config.get("blacklist_uids") or "")
+        _bl_set = set()
+        for _tok in re.split(r"[,，\s]+", _raw_bl):
+            _tok = _tok.strip()
+            if not _tok:
+                continue
+            try:
+                _bl_set.add(int(_tok))
+            except (TypeError, ValueError):
+                logger.warning(f"[bili_live] 黑名单里有非法 UID，已跳过: {_tok!r}")
+        self.bili_blacklist_uids = _bl_set
+        if _bl_set:
+            logger.info(f"B站解析黑名单已加载：{len(_bl_set)} 个 UID")
+
         douyin_config = platform_parse_config.get("douyin", {}) or {}
         self._douyin_cookie_from_config = douyin_config.get("cookie", "") or ""
         self._douyin_cookie_from_file = ""
@@ -514,6 +530,19 @@ class videoAnalysis(Star):
             await self._set_emoji(event, 424, False)
             await self._set_emoji(event, 357)
             return
+
+        # ── 主播黑名单：指定 UID 的视频不解析 ──
+        # 配置项 platform_parse.bilibili.blacklist_uids
+        # 多个 UID 用逗号 / 换行 / 空格分隔
+        if self.bili_blacklist_uids:
+            _mid = int(getattr(video_info, "owner_mid", 0) or 0)
+            if _mid and _mid in self.bili_blacklist_uids:
+                logger.info(
+                    f"B站视频 {video_info.bvid} 的作者 UID={_mid}"
+                    f"（{getattr(video_info, 'owner_name', '')}）在黑名单中，跳过解析"
+                )
+                # 静默忽略：不回复任何消息，当作没看见
+                return
 
         # 前置条件检查：屏蔽词 + 时长限制
         video_title = video_info.title
@@ -1766,6 +1795,40 @@ async def auto_parse_dispatcher(
             r"https?://(?:live|t|space|www|m)\.bilibili\.com/[\w/]+)",
             match_text,
         )
+
+        # ── 小程序卡片兜底（汐汐视频解析恢复）──
+        # QQ 官方机器人收到「哔哩哔哩小程序」分享卡片时，卡片里只有 title，
+        # 没有 jump_url（平台限制），上面的正则匹配不到。
+        # 这里拿 title 去 B 站搜索反查 BV 号；查不到就给明确提示。
+        if not match_bili:
+            try:
+                from .modules.bili_miniapp import resolve_miniapp_to_url
+            except ImportError:
+                try:
+                    from modules.bili_miniapp import resolve_miniapp_to_url  # type: ignore
+                except ImportError:
+                    resolve_miniapp_to_url = None  # type: ignore[assignment]
+
+            if resolve_miniapp_to_url is not None:
+                try:
+                    _mp_url, _mp_title = await resolve_miniapp_to_url(event)
+                except Exception as _mp_exc:  # noqa: BLE001
+                    logger.warning(f"B站小程序反查异常: {_mp_exc}")
+                    _mp_url, _mp_title = None, ""
+
+                if _mp_url:
+                    logger.info(f"B站小程序反查到视频：{_mp_url}（原卡片：{_mp_title}）")
+                    # 用带捕获组的正则以兼容下面的 group(1)
+                    # （直接写 r".+" 没有捕获组，group(1) 会 IndexError）
+                    match_bili = re.match(r"(.+)", _mp_url)
+                elif _mp_title:
+                    if not self.enable_emoji_reaction:
+                        yield event.plain_result(
+                            f"❌ B站小程序卡片解析失败（标题：{_mp_title}）\n"
+                            "请复制视频链接发送，例如 https://b23.tv/xxxxxxx"
+                        )
+                    return
+
         if match_bili:
             url = match_bili.group(1)
 
@@ -1925,11 +1988,13 @@ async def auto_parse_dispatcher(
         match_xhh = re.search(XHH_RE, message_str)
         if not match_xhh:
             # 卡片里的 URL 可能被 JSON 转义成 https:\\/\\/...
+            # 注意：v1.7.2 只提供 message_str，没有 message_obj_str
+            # （旧版那个变量在新版已被移除，写它会 NameError）
             match_xhh = re.search(
                 XHH_RE.replace("https?://", r"https?:\\\\/\\\\/").replace(
                     "/", r"\\\\/"
                 ),
-                message_obj_str,
+                message_str,
             )
         if match_xhh:
             url = match_xhh.group(0).replace("\\", "")
