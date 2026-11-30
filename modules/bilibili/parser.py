@@ -86,7 +86,12 @@ async def parse_video(bvid: str) -> BiliVideoInfo | None:
         "favorite": format_number(info["stat"]["favorite"]),
     }
 
-    owner_name = (info.get("owner") or {}).get("name", "")
+    _owner = info.get("owner") or {}
+    owner_name = _owner.get("name", "")
+    try:
+        owner_mid = int(_owner.get("mid") or 0)
+    except (TypeError, ValueError):
+        owner_mid = 0
 
     return BiliVideoInfo(
         aid=info["aid"],
@@ -97,6 +102,7 @@ async def parse_video(bvid: str) -> BiliVideoInfo | None:
         duration=info["duration"],
         stats=stats,
         owner_name=owner_name,
+        owner_mid=owner_mid,
     )
 
 
