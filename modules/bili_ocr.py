@@ -41,13 +41,7 @@ try:
 except ImportError:
     httpx = None  # type: ignore[assignment]
 
-try:
-    from astrbot.api import logger
-except ImportError:
-    import logging
-
-    logger = logging.getLogger("astrbot.video_analysis")
-
+from astrbot.api import logger
 # rapidocr 延迟加载（首次调用比较慢，且未安装时要能降级）
 _ocr_engine: Any = None
 _ocr_failed = False
