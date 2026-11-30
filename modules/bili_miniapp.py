@@ -53,13 +53,7 @@ try:
 except ImportError:  # 插件环境一定有 httpx
     httpx = None  # type: ignore[assignment]
 
-try:
-    from astrbot.api import logger
-except ImportError:
-    import logging
-
-    logger = logging.getLogger("astrbot.video_analysis")
-
+from astrbot.api import logger
 try:
     from .bili_ocr import extract_preview_url, ocr_cover_image
 except ImportError:
