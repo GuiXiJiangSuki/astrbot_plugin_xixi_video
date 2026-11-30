@@ -1,5 +1,5 @@
 name: astrbot_plugin_xixi_video
-display_name: 汐汐视频解析(支持官方QQBot)
+display_name: 视频解析(支持官方QQBot)
 desc: 基于 Foolllll-J 的 astrbot_plugin_video_analysis（AGPL-3.0）修改。支持 QQ 官方机器人解析哔哩哔哩小程序卡片（该适配器只有标题无链接，用封面 OCR 反查定位）。支持 B站/抖音/小红书/贴吧/NGA/小黑盒 多平台分享链接解析，多图自动拼接成长图发送。
 version: 1.0.0
 author: GuiXiJiang
