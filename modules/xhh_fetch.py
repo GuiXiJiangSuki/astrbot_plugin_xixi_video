@@ -16,14 +16,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
-try:
-    from astrbot.api import logger
-except ImportError:
-    import logging
-
-    logger = logging.getLogger("astrbot.video_analysis")
-
-
+from astrbot.api import logger
 @dataclass
 class XhhPost:
     link_id: str = ""
